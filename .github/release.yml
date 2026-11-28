@@ -21,9 +21,6 @@ changelog:
     - title: Bug Fixes
       labels:
         - fix
-    - title: Accessibility
-      labels:
-        - accessibility
     - title: Documentation
       labels:
         - documentation
