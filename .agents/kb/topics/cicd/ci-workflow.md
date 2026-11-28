@@ -3,8 +3,8 @@ id: 20261117-ci-workflow
 title: CI workflow
 tags: [cicd]
 created: 2026-11-17
-updated: 2026-11-17
-related: [20261117-release-workflow]
+updated: 2026-11-29
+related: [20261117-release-workflow, 20261129-test-suite]
 summary: GitHub Actions CI pipeline — triggers, what it runs, and the tools it uses (uv, pytest).
 ---
 
@@ -14,7 +14,8 @@ summary: GitHub Actions CI pipeline — triggers, what it runs, and the tools it
 
 ## Context
 
-Defined in `.github/workflows/ci.yml`. Runs on every push and pull request to `main`.
+Defined in `.github/workflows/ci.yml` (workflow name `Build & Test`, single job
+`Build & Check Package` on `ubuntu-latest`). Runs on every push and pull request to `main`.
 
 ## Triggers
 
@@ -36,10 +37,11 @@ on:
 
 ## Pinned actions
 
-All actions are pinned to a commit SHA for supply-chain safety:
-- `actions/checkout` → `3d3c42e...`
-- `astral-sh/setup-uv` → `c771a70...`
+Both actions used here are pinned to a commit SHA, with the version in a trailing comment:
+- `actions/checkout` → `3d3c42e...` (v7.0.1)
+- `astral-sh/setup-uv` → `c771a70...` (v9.0.0)
 
 ## Related
 
 - [Release workflow](release-workflow.md) — see-also: release also runs pytest + build before publishing.
+- [Test suite](../testing/test-suite.md) — see-also: what `uv run pytest` executes.
