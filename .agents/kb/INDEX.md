@@ -19,7 +19,7 @@
 
 ## Controlled tags
 
-`architecture`, `config`, `cli`, `sessions`, `backend`, `cicd`, `packaging`
+`architecture`, `config`, `cli`, `sessions`, `backend`, `cicd`, `packaging`, `testing`
 
 ---
 
@@ -37,16 +37,27 @@
 ### cli
 
 - `20261117-cli-commands` — **CLI commands** — `topics/cli/cli-commands.md` — Full flag reference for lm/lemonpie and lmConfig — every flag, its effect, and usage examples.
+- `20261129-init-wizard` — **lmConfig --init wizard** — `topics/cli/init-wizard.md` — How `lmConfig --init` walks through backend choice, server verification, API-key retry, model selection, and saving the config.
 
 ### sessions
 
-- `20261117-session-storage` — **Session storage** — `topics/sessions/session-storage.md` — How chat sessions are persisted locally — file location, write strategy, and history format.
+- `20261117-session-storage` — **Session storage** — `topics/sessions/session-storage.md` — How chat sessions are persisted locally — files, ID format, record shape, write strategy, and the current-session pointer.
 
 ### backend
 
-- `20261117-http-client` — **HTTP backend client** — `topics/backend/client.md` — Unified OpenAI-compatible HTTP client (client.py) supporting Ollama, llama.cpp, LM Studio, vLLM, and hosted APIs.
+- `20261117-http-client` — **HTTP backend client** — `topics/backend/client.md` — How lemonpie talks to AI backends — a unified OpenAI-compatible HTTP client (client.py) supporting Ollama, llama.cpp, LM Studio, vLLM, and hosted APIs.
+- `20261129-error-handling` — **Error handling** — `topics/backend/error-handling.md` — Request timeouts, how connection failures are mapped to messages and hints, and what is saved when a request fails or is interrupted.
 
 ### cicd
 
 - `20261117-ci-workflow` — **CI workflow** — `topics/cicd/ci-workflow.md` — GitHub Actions CI pipeline — triggers, what it runs, and the tools it uses (uv, pytest).
-- `20261117-release-workflow` — **Release workflow** — `topics/cicd/release-workflow.md` — release-please manages the PR and tag, then PyPI publish uses OIDC trusted publishing.
+- `20261117-release-workflow` — **Release workflow** — `topics/cicd/release-workflow.md` — GitHub Actions release pipeline — release-please manages the PR and tag, then PyPI publish uses OIDC trusted publishing.
+- `20261129-release-please-config` — **release-please configuration** — `topics/cicd/release-please-config.md` — Settings in .release-please/config.json — prerelease versioning, tag format, PR title, and changelog type.
+- `20261129-pr-labeling` — **PR labeling and release notes** — `topics/cicd/pr-labeling.md` — How PRs are auto-labeled from conventional-commit titles and how .github/release.yml groups release notes by label.
+
+### testing
+
+- `20261129-test-suite` — **Test suite** — `topics/testing/test-suite.md` — How the pytest suite isolates config/session paths, mocks I/O and the network, and what each test module covers.
+
+
+---
