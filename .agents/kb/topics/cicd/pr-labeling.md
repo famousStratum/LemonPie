@@ -30,7 +30,8 @@ Defined in `.github/workflows/pr-auto-label.yml` (workflow name `Auto Label PRs`
 ## Release-notes categories (`.github/release.yml`)
 
 Used by GitHub's generated release notes (the source of notes since release-please runs with
-`changelog-type: github`).
+`changelog-type: github`). Those notes only pre-fill the draft release, which is edited by hand
+before publishing.
 
 | Section | Labels |
 |---|---|

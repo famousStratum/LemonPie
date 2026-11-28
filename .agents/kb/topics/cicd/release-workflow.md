@@ -24,6 +24,9 @@ created).
 - Reads config from `.release-please/config.json` and `.release-please/manifest.json`
   (see [release-please configuration](release-please-config.md)).
 - Creates or updates a release PR; merging that PR is what triggers a release.
+- On merge it creates the `v{version}` tag immediately and a **draft** GitHub release pre-filled with
+  generated notes (`draft` and `force-tag-creation` in the config). The draft stays private until
+  it is published by hand.
 - Requires a `RELEASE_PLEASE_TOKEN` secret (so its PRs trigger CI; `GITHUB_TOKEN` would not).
 - Exposes the job outputs `release_created` (mapped from the action's `releases_created`) and
   `tag_name`.
@@ -40,6 +43,13 @@ Steps:
 4. Run `uv run pytest` — tests must pass before publish.
 5. `uv build` — produce wheel and sdist.
 6. `pypa/gh-action-pypi-publish@release/v1` — uploads via **Trusted Publisher** (OIDC, no API key needed).
+
+## Publishing the draft release
+
+Nothing in the workflows publishes the GitHub release. After the pipeline runs, open the draft in
+the GitHub Releases page, replace the generated notes with hand-written ones, and publish it. No
+workflow triggers on `release` events, so publishing the draft starts nothing and can happen
+before or after the PyPI upload.
 
 ## Permissions
 

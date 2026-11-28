@@ -52,7 +52,7 @@
 
 - `20261117-ci-workflow` — **CI workflow** — `topics/cicd/ci-workflow.md` — GitHub Actions CI pipeline — triggers, what it runs, and the tools it uses (uv, pytest).
 - `20261117-release-workflow` — **Release workflow** — `topics/cicd/release-workflow.md` — GitHub Actions release pipeline — release-please manages the PR and tag, then PyPI publish uses OIDC trusted publishing.
-- `20261129-release-please-config` — **release-please configuration** — `topics/cicd/release-please-config.md` — Settings in .release-please/config.json — prerelease versioning, tag format, PR title, and changelog type.
+- `20261129-release-please-config` — **release-please configuration** — `topics/cicd/release-please-config.md` — Settings in .release-please/config.json — prerelease versioning, tag format, draft releases, PR title, and changelog type.
 - `20261129-pr-labeling` — **PR labeling and release notes** — `topics/cicd/pr-labeling.md` — How PRs are auto-labeled from conventional-commit titles and how .github/release.yml groups release notes by label.
 
 ### testing
