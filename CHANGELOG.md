@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.3.4 (2026-11-29)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### Bug Fixes
+* fix: align model resolution with session state by @famousStratum in https://github.com/famousStratum/LemonPie/pull/72
+### Other Changes
+* docs(KB):cleanup/maintenance pass by @famousStratum in https://github.com/famousStratum/LemonPie/pull/70
+
+
+**Full Changelog**: https://github.com/famousStratum/LemonPie/compare/v0.3.3...v0.3.4
+
 ## 0.3.3 (2026-11-26)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->
