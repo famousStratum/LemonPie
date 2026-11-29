@@ -38,11 +38,18 @@ def clear_current():
         pass
 
 
-def resolve_session(args, model, current_id):
+def resolve_session(args, current_id, model=None):
+    """Pick a session without touching its stored model.
+
+    * ``-n`` → create a new session (``model`` is the already-resolved name)
+    * ``-s <id>`` → load that session verbatim
+    * current pointer → load it
+    * otherwise → create a new session (``model`` may be ``None``)
+    """
     if args.new:
         return create_session(args.prompt, model)
     if args.session:
-        return load_session_by_id(args.session, model)
+        return load_session_by_id(args.session)
     if current_id:
         return load_session(current_id)
     return create_session(args.prompt, model)
@@ -145,11 +152,13 @@ def create_session(prompt, model, title=None):
     return session
 
 
-def load_session_by_id(session_id, model=None):
-    """Load a session by ID and set it as current."""
+def load_session_by_id(session_id):
+    """Load a session by ID and set it as current.
+
+    Does *not* overwrite the session's stored model so that a bare ``-s``
+    continues on the session's original model.
+    """
     session = load_session(session_id)
-    if model:
-        session["model"] = model
     write_current(session_id)
     return session
 

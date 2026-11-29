@@ -46,7 +46,7 @@ In `main.py`, for a prompt:
 
 1. The user turn is appended and the session is saved **before** any check or request.
 2. If the resolved model is not in the configured `models`, or no server is configured, it prints
-   a message and exits 1 (the user turn stays saved).
+   a message that includes the session id so the user knows where the model came from, and exits 1 (the user turn stays saved).
 3. A `StatusSpinner` ("Connecting", …) runs until the first chunk arrives.
 4. On success the assistant turn is appended and saved. An empty reply prints
    "No response from model." and adds no assistant turn.

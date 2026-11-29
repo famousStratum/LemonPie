@@ -59,12 +59,23 @@ from lemonpie.sessions.storage import (
 from lemonpie.time_utils import now_ts
 
 
+def _error_no_model():
+    print("No default model configured.")
+    print("Use lmConfig to add one or pass a known alias with -m.")
+    sys.exit(1)
+
+
+def _error_unknown_model(model, session_id=None):
+    """Print the model-not-found error and exit 1."""
+    msg = f'Configured models do not include "{model}". '
+    if session_id:
+        msg += f'(session "{session_id}" uses it; pass -m to override.) '
+    print(msg + "Use lmConfig to add it or pass a known alias.")
+    sys.exit(1)
+
+
 def main():
     cfg = load_config()
-    api_key = resolve_api_key(cfg)
-    server_host = resolve_server_host(cfg)
-    timeout = build_timeout()
-    client = build_client(server_host, timeout, api_key)
     default_model_name = cfg.get("default") or None
     parser = build_parser()
     args = parser.parse_args()
@@ -108,6 +119,7 @@ def main():
         delete_session_by_id(args.delete)
         sys.exit(0)
 
+    # Offline actions that never touch model resolution (must come before)
     if args.close:
         close_session()
         sys.exit(0)
@@ -122,25 +134,49 @@ def main():
             print("Aborted.")
             sys.exit(0)
 
-    model_flag = args.model is not None
-    model = resolve_model(cfg, args.model, default_model_name)
+    # --- Model resolution: before any session is created ---
+    # Validate -m, check a model is available, then create and pin.
+    arg_model = resolve_model(cfg, args.model)          # None without -m
+    if arg_model and find_by_name(cfg, arg_model)[1] is None:
+        print(f'Warning: "{arg_model}" is not a known alias or configured model.')
+        print("To add it, use lmConfig --add-model <alias> <model_name>")
+        sys.exit(0)
 
-    if model is None:
-        print("No default model configured.")
-        print("Use lmConfig to add one or pass a known alias with -m.")
-        sys.exit(1)
+    # Determine whether a new session will be created
+    creating = args.new or not (args.session or current_id)
 
-    # --- dry_run: build and print payload without writing anything ---
+    if creating:
+        new_model = arg_model or default_model_name
+        if new_model is None:
+            _error_no_model()
+        # -m was validated above, so only a misconfigured default can fail here.
+        if find_by_name(cfg, new_model)[1] is None:
+            _error_unknown_model(new_model)
+    else:
+        new_model = arg_model  # may be None
+
+    # --- dry_run: model + history resolved the same way as the real path ---
     if args.dry_run:
-        # Explicit session override takes precedence over current session pointer
-        if args.session:
+        # Load session once (or not at all for -n)
+        if args.new:
+            session = None
+            history = []
+        elif args.session:
             session = load_session(args.session)
             history = session.get("history", []) if session else []
         elif current_id:
             session = load_session(current_id)
             history = session.get("history", []) if session else []
         else:
+            session = None
             history = []
+
+        # Resolve model, then validate the chosen model
+        model = arg_model or (session.get("model") if session else None) or default_model_name
+        if model is None:
+            _error_no_model()
+        if find_by_name(cfg, model)[1] is None:
+            _error_unknown_model(model, session["id"] if session else None)
 
         # Build messages: session history + prompt
         payload_messages = [
@@ -158,6 +194,8 @@ def main():
         print(json.dumps(payload, indent=2))
         sys.exit(0)
 
+    model_flag = bool(args.model)
+
     if (
         model_flag
         and not current_id
@@ -173,8 +211,26 @@ def main():
         )
         sys.exit(0)
 
-    session = resolve_session(args, model, current_id)
+    # Nothing below may write to disk until we know a request can be sent:
+    # a prompt needs a server, and must not create or extend a session otherwise.
+    server_host = resolve_server_host(cfg)
+    if args.prompt and not server_host:
+        print("No server configured. Run `lmConfig --init` to get started.")
+        sys.exit(1)
+
+    # Resolve session (creates if needed); model is passed in for new sessions.
+    session = resolve_session(args, current_id, new_model)
     session_id = session["id"]
+
+    # Final model determination: -m → stored model → default
+    model = arg_model or session.get("model") or default_model_name
+
+    if model is None:
+        _error_no_model()
+
+    # Pin legacy stub sessions that have no model set yet
+    if not session.get("model"):
+        session["model"] = model
 
     if model_flag and session:
         session = handle_model_switch(cfg, session, args.model)
@@ -185,6 +241,16 @@ def main():
             sys.exit(0)
 
     if args.prompt:
+        # The stored (or default) model may no longer be configured. Reject it
+        # before the turn is appended so a failed attempt leaves the session untouched.
+        if find_by_name(cfg, model)[1] is None:
+            _error_unknown_model(model, session_id)
+
+        # Only build the client once we're actually sending
+        api_key = resolve_api_key(cfg)
+        timeout = build_timeout()
+        client = build_client(server_host, timeout, api_key)
+
         user_prompt = " ".join(args.prompt)
         turn_ts = now_ts()
         session["history"].append(
@@ -194,16 +260,6 @@ def main():
 
         payload = build_payload(model, session["history"])
         save_session(session_id, session)
-
-        if not find_by_name(cfg, model):
-            print(
-                f'Configured models do not include "{model}". Use lmConfig to add it or pass a known alias.'
-            )
-            sys.exit(1)
-
-        if not server_host:
-            print("No server configured. Run `lmConfig --init` to get started.")
-            sys.exit(1)
 
         spinner = StatusSpinner(CONNECTING_MSGS)
         spinner.start()

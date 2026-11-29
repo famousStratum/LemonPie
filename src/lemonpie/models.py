@@ -17,7 +17,13 @@ def find_by_name(cfg, name):
     return None, None
 
 
-def resolve_model(cfg, args_model, default_model_name):
+def resolve_model(cfg, args_model):
+    """Resolve a model name from an explicit ``-m`` value.
+
+    ``-m`` is considered *explicit* when it is truthy (non-empty string).
+    Returns the resolved name (alias expanded to full name, or passed through
+    unchanged); returns ``None`` when ``args_model`` is ``None`` or empty.
+    """
     if args_model:
         _, alias_entry = find_by_alias(cfg, args_model)
         if alias_entry:
@@ -26,13 +32,14 @@ def resolve_model(cfg, args_model, default_model_name):
         if name_entry:
             return name_entry["name"]
         return args_model
-    return default_model_name
+    return None
 
 
 def handle_model_switch(cfg, session, requested_model):
-    """
-    Handles validating a requested model/alias and updates the active session
-    if confirmed by the user.
+    """Validate ``requested_model`` and update the active session.
+
+    In practice main() pre-validates ``-m``, so the unknown-model branch
+    here is a deliberate safety guard that should never fire.
     """
     if not session or not requested_model:
         return session
@@ -45,6 +52,7 @@ def handle_model_switch(cfg, session, requested_model):
     elif name_entry:
         new_model = name_entry["name"]
     else:
+        # Safety guard — main() should have already rejected unknown -m
         print(f'Warning: "{requested_model}" is not a known alias or configured model.')
         print("To add it, use lmConfig --add-model <alias> <model_name>")
         sys.exit(0)

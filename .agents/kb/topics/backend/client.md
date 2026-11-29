@@ -60,14 +60,22 @@ chunks, so tokens are printed as they arrive rather than after the full completi
 
 ## Model resolution
 
-`models.resolve_model` runs before any request and does no network I/O. For `-m <x>` it tries an
-alias match, then a full-name match, and otherwise passes `<x>` through unchanged; without `-m` it
-returns the config `default`.
+The model sent in a request follows a priority order:
 
-- The model sent in a request is the one resolved for the current invocation (`-m` or `default`).
-  A session's stored `model` field is not consulted when building the request.
+1. The explicit `-m` flag (always applied)
+2. The session's stored `model` field (when `-m` was not given)
+3. The config `default` (when there is no session model)
+
+If none of these is available, `main.py` prints `No default model configured.` and exits 1.
+The `No default model configured.` error fires before any session is created.
+
+`models.resolve_model` runs before any request and does no network I/O. For `-m <x>` it tries an
+alias match, then a full-name match, and otherwise passes `<x>` through unchanged; without `-m`
+(or with an empty string) it returns `None`.
+
 - When sending a prompt, `main.py` exits with an error if the resolved name is not in the
-  config's `models` list (see [Error handling](error-handling.md)).
+  config's `models` list. The error mentions the session id so the user knows where the model
+  came from (see [Error handling](error-handling.md)).
 
 ## Related
 

@@ -226,36 +226,41 @@ class DummyArgs:
 
 
 def test_resolve_session_new_flag_creates_session(isolated_dirs):
+    # main.py resolves the alias before passing it here
     args = DummyArgs(new=True, prompt=["fresh", "start"])
-    session = storage.resolve_session(args, "qwen", current_id=None)
+    session = storage.resolve_session(args, current_id=None, model="qwen2.5-coder:3b")
     assert session["title"] == "fresh start"
+    assert session["model"] == "qwen2.5-coder:3b"
 
 
-def test_resolve_session_with_explicit_session_id_applies_model_and_sets_current(
+def test_resolve_session_with_explicit_session_id_preserves_stored_model(
     isolated_dirs,
 ):
-    existing = storage.create_session(["first"], "qwen")
+    """Loading a session with ``-s`` should NOT overwrite its stored model."""
+    # Create with the resolved model name (simulating what main.py does)
+    existing = storage.create_session(["first"], "qwen2.5-coder:3b")
     storage.clear_current()
 
     args = DummyArgs(session=existing["id"])
-    session = storage.resolve_session(args, "qwen2.5-coder:1.5b", current_id=None)
+    session = storage.resolve_session(args, current_id=None)
 
     assert session["id"] == existing["id"]
-    assert session["model"] == "qwen2.5-coder:1.5b"
+    assert session["model"] == "qwen2.5-coder:3b"
     assert storage.read_current() == existing["id"]
 
 
 def test_resolve_session_falls_back_to_current_id(isolated_dirs):
-    existing = storage.create_session(["first"], "qwen")
+    existing = storage.create_session(["first"], "qwen2.5-coder:3b")
     args = DummyArgs()
-    session = storage.resolve_session(args, "qwen", current_id=existing["id"])
+    session = storage.resolve_session(args, current_id=existing["id"])
     assert session["id"] == existing["id"]
 
 
 def test_resolve_session_creates_when_nothing_else_applies(isolated_dirs):
     args = DummyArgs(prompt=["brand", "new"])
-    session = storage.resolve_session(args, "qwen", current_id=None)
+    session = storage.resolve_session(args, current_id=None, model=None)
     assert session["title"] == "brand new"
+    assert session["model"] is None
 
 
 # ---------------------------------------------------------------------------

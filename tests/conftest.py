@@ -66,14 +66,15 @@ def isolated_dirs(tmp_path, monkeypatch):
 
 @pytest.fixture
 def sample_cfg():
-    """A minimal, valid config dict: one aliased model, set as default."""
+    """A minimal, valid config dict: a default model, a smaller model, and an alias."""
     return {
         "backend": "llama.cpp",
         "server": "http://127.0.0.1:9931",
         "api_key": None,
         "default": "qwen2.5-coder:3b",
         "models": [
-            {"alias": "qwen", "name": "qwen2.5-coder:3b"},
+            {"alias": "qwen",  "name": "qwen2.5-coder:3b"},
+            {"alias": "small", "name": "qwen2.5-coder:1.5b"},
         ],
     }
 
