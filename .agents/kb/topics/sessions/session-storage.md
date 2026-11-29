@@ -47,7 +47,11 @@ so an interrupted write cannot corrupt an existing file.
 - `ts` on each turn is local bookkeeping only: `client.build_payload` sends just `role` and
   `content`, so nothing extra reaches the server.
 - The stored `model` records the model the session was created with or last switched to; it is
-  not read when building a request (see [HTTP backend client](../backend/client.md)).
+  consulted when building a request unless an explicit `-m` flag was given (see
+  [HTTP backend client](../backend/client.md)). New sessions always get a model at creation
+  (`-m`, else the config default). A record with no `model` (a hand-edited file, or the empty
+  record returned for `-s` with an unknown ID) uses the config default for requests and is pinned
+  to the model in effect the next time the session is saved.
 
 ## IDs and titles
 

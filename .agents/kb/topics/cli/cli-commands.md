@@ -99,16 +99,25 @@ Running `lm` with no arguments prints help and exits 1.
 - `-t` with no current session asks whether to create one; without a prompt it exits after updating.
 - Flags can be combined: `lm -m smollm:360m -n "Hello world"`.
 - Ctrl-C is handled gracefully in both entry points.
-- If no model can be resolved, it prints `No default model configured.` and exits 1.
+- If no model can be resolved (no `-m`, no session model, no config default), it prints
+  `No default model configured.` and exits 1.  This check fires **before** any session is
+  created, so a bare `lm "hi"` with no default never leaves an orphan session. The
+  resolution order is: `-m` → session-stored model → config default.
 
 ### --dry-run
 
 - With `-d`, `--delete-all`, or `-c` it prints `Would delete session <id>.`, `Would delete all sessions.`,
   or `Would close the current session.` and exits 0 without acting.
-- Otherwise it builds the `/v1/chat/completions` body from the history of `-s <id>` (taking
-  precedence) or the current session, plus the prompt, prints `=== Dry Run: HTTP Payload ===`
-  followed by the JSON, and exits 0.
-- It creates no session and writes nothing; `-n`, `-t`, and the model-switch prompt are not applied.
+- Otherwise it resolves the model the same way as a real request and builds the
+  `/v1/chat/completions` body, prints `=== Dry Run: HTTP Payload ===` followed by the JSON,
+  and exits 0.  It creates no session and writes nothing; `-t` and the
+  model-switch prompt are not applied.
+- `-n` → empty history, no stored model (the payload uses the default model or `-m`).
+- `-s <id>` → loads that session's history and stored model.
+- Unknown `-m` → prints a warning and exits 0; no payload is printed.
+- When the stored model is not in the config, it prints the same model-not-found
+  message (including the session id) and exits 1, unless `-n` or a valid `-m`
+  overrides it.
 - With no history and no prompt it prints `No messages to send. Provide a prompt or load a session.`
   and exits 0.
 - Read-only `-l` and `-p` still run normally.
