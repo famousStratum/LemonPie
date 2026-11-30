@@ -35,7 +35,7 @@ tests/                 # conftest.py, test_cli.py, test_client.py,
 docs/                  # human-facing: ROADMAP.md, config.example.json, usage/command-index.md,
                        # design/ (proposals and brainstorming, see below)
 .agents/kb/            # agent-facing knowledge base (INDEX.md + topics/)
-.github/workflows/     # ci.yml, release.yml, pr-labler.yml
+.github/workflows/     # ci.yml, release.yml, pr-auto-label.yml
 .release-please/       # config.json, manifest.json
 ```
 
@@ -111,7 +111,7 @@ format matters.
 - Use Conventional Commits: `feat:`, `fix:`, `perf:`, `deps:`, `refactor:`, `test:`, `docs:`, `chore:`, `ci:`, `build:`. Only `feat:`, `fix:`, `perf:`, `deps:`, `revert:` and breaking changes appear in release notes and trigger release PRs. `docs:`, `chore:`, `refactor:`, `test:`, `ci:` do not.
 - Breaking changes use `feat!:` (or a `BREAKING CHANGE:` footer). While pre-1.0, a breaking config/CLI change bumps the minor version (as with 0.3.0).
 - Work on a feature branch, open a PR to `main`, and **squash and merge** (`gh pr merge --squash`). Plain merge commits caused duplicate release-note entries.
-- PR titles should follow Conventional Commits too: `pr-labler.yml` derives labels from them, and those labels group the GitHub release notes.
+- PR titles should follow Conventional Commits too: `pr-auto-label.yml` derives labels from them, and those labels group the GitHub release notes.
 - Do not create or push version tags manually. Tags come from merged release-please PRs. Tags are plain `v{version}` (`include-component-in-tag: false`; do not change this, since hatch-vcs also only matches `v*`).
 - To force a specific version (alpha -> beta -> rc -> stable), use a `Release-As: <version>` trailer in the commit message. Don't hand-edit `.release-please/manifest.json`.
 - Pre-1.0 policy: each minor cycle goes alpha -> beta (stabilization only, no new scope) -> stable. A CLI-syntax-compatible feature starts the next patch cycle; a breaking rewrite starts the next minor.
