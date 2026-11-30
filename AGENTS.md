@@ -30,7 +30,8 @@ src/lemonpie/
 ├── cli/               # parser.py, ui.py, config_cmd.py (lmConfig)
 └── sessions/storage.py  # session persistence
 tests/                 # conftest.py, test_cli.py, test_client.py,
-                       # test_config_cmd.py, test_dry_run.py, test_sessions.py
+                       # test_config_cmd.py, test_dry_run.py, test_api_key.py,
+                       # test_sessions.py
 docs/                  # human-facing: ROADMAP.md, config.example.json, usage/command-index.md,
                        # design/ (proposals and brainstorming, see below)
 .agents/kb/            # agent-facing knowledge base (INDEX.md + topics/)
