@@ -3,7 +3,7 @@ id: 20261129-pr-labeling
 title: PR labeling and release notes
 tags: [cicd]
 created: 2026-11-29
-updated: 2026-11-29
+updated: 2026-11-30
 related: [20261117-release-workflow, 20261129-release-please-config]
 summary: How PRs are auto-labeled from conventional-commit titles and how .github/release.yml groups release notes by label.
 ---
@@ -25,7 +25,16 @@ Defined in `.github/workflows/pr-auto-label.yml` (workflow name `Auto Label PRs`
 - Trigger: `pull_request_target` on `opened` and `edited`.
 - Permissions: `pull-requests: write`.
 - Single job `label` on `ubuntu-latest` using `bcoe/conventional-release-labels`, pinned to a commit SHA.
-- Config: `ignored_types: ["chore", "ci", "style", "refactor", "test"]` — PRs of those types get no label.
+- Config: `ignored_types: ["chore", "ci", "style", "refactor", "test"]` — PRs of those types get the `ignore-for-release` label instead of a type label.
+
+## Label mapping
+
+The workflow does not set `type_labels`, so the action's defaults apply: `feat` -> `feature`, `fix` -> `fix`, and a
+breaking marker (`!` in the title) -> `breaking`. Types in `ignored_types` get `ignore-for-release`, which
+`.github/release.yml` excludes, so those PRs are left out of the notes. Any other type (`docs`, `perf`, `deps`,
+`build`, `revert`) gets no label and falls under **Other Changes**. The `documentation` label is never applied
+automatically; a PR needs it added by hand to appear under **Documentation** (e.g. PR #70, `docs(KB): ...`, is listed
+under Other Changes in 0.3.4).
 
 ## Release-notes categories (`.github/release.yml`)
 
