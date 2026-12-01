@@ -10,34 +10,7 @@ Items are categorized by effort/value and linked to design docs where applicable
 
 ## 🔥 High Priority — Essential
 
-### 1. Session Truncation / Context Management
-
-**Problem:** Session history grows without bound. Eventually hits model context limits and inflates API cost. This is a technical bottleneck, not just a convenience issue.
-
-**Proposal:**
-- `--max-turns N` — auto-truncate oldest conversation turns (simple, no model call)
-- `--context-size <tokens>` — trim messages to fit a specified context window
-- `--compact` — summarize older turns before sending to reduce client-side memory and network payload size (inference cost is on the server, not the client)
-
-**Status:** Not implemented.
-
----
-
-### 2. System Prompt Support
-
-**Problem:** No way to give the model a role or instructions outside the conversation. Cannot do "act as a code reviewer" or set context.
-
-**Proposal:** Add system prompt via:
-- `lm --system "You are a helpful Python tutor"`
-- `lm --system-file ./system-prompt.txt`
-
-Stored per-session so it persists with history. Default system prompt could be configured in `config.json`.
-
-**Status:** Not implemented.
-
----
-
-### 3. Interactive REPL Mode
+### 1. Interactive REPL Mode
 
 **Problem:** `lm` is a single-shot tool — type prompt, get response, exit. No persistent chat.
 
@@ -61,7 +34,7 @@ Stored per-session so it persists with history. Default system prompt could be c
 
 ## ⚡ Medium Priority — Medium Value
 
-### 4. Temperature / Sampling Parameters
+### 2. Temperature / Sampling Parameters
 
 **Proposal:** Add sampling control:
 ```
@@ -73,7 +46,7 @@ Store defaults in `config.json` or allow per-session overrides. Useful for code 
 
 ---
 
-### 5. Stdin / Pipe Input
+### 3. Stdin / Pipe Input
 
 **Problem:** No way to pipe text into a prompt. Forces users to type or use `-n "..."` with shell escaping.
 
@@ -86,7 +59,7 @@ Store defaults in `config.json` or allow per-session overrides. Useful for code 
 
 ---
 
-### 6. Schema Validation for Config
+### 4. Schema Validation for Config
 
 **Problem:** Config is entirely duck-typed JSON. Typos like `"serer"` instead of `"server"` cause silent misbehavior.
 
@@ -101,25 +74,19 @@ Store defaults in `config.json` or allow per-session overrides. Useful for code 
 
 ## 🛠 Quick Wins — Low Effort, Noticeable Improvement
 
-### 7. `--config <path>` Flag
+### 5. `--config <path>` Flag
 
 Override the config file location from the CLI. Useful for testing, temporary overrides, or multi-environment setups.
 
 **Status:** Not implemented.
 
-### 8. `--dry-run` Flag
-
-Print the HTTP payload (`/v1/chat/completions` body) without sending it. Debugging tool for verifying prompts, system prompts, and message history.
-
-**Status:** Implemented.
-
-### 9. Config Migration Warnings
+### 6. Config Migration Warnings
 
 Warn the user when loading an old config format (e.g. pre-0.2.0) and auto-migrate. Currently, missing keys silently default to `None`.
 
 **Status:** Not implemented.
 
-### 10. `lmConfig --update-models`
+### 7. `lmConfig --update-models`
 
 Re-fetch available models from the server without re-running the full `--init` wizard. A quick way to refresh the model list.
 
@@ -178,10 +145,11 @@ Re-fetch available models from the server without re-running the full `--init` w
 
 ---
 
-*Last updated: 2026-11-12*
+*Last updated: 2026-11-29*
 
 ---
 
 ### Changes
 
+- **2026-11-29:** Added session truncation/context management and system prompt support to the roadmap (removed from High Priority here). Removed the implemented `--dry-run` flag from Quick Wins. Reordered quick-win items 8/9 → 6/7 and medium-priority items 4-6 → 2-4.
 - **2026-11-12:** Promoted session truncation and REPL mode to essential priority. Reordered essential section: (1) Truncation, (2) System prompt, (3) REPL. Moved compaction back in (client resource savings, not server cost concern). Moved session export/import and model comparison to "Deferred" section (crossed out). Removed "Niche/Fun" section (REPL shortcuts absorbed into REPL section).
