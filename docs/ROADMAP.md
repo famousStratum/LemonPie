@@ -28,11 +28,12 @@ Planned logic for `lmConfig --add-model`:
 <sub>*See* docs/design/[code-completion.md](design/code-completion.md) *for brainstorming and design notes.* </sub>
 
 
-## Multi-backend support 
-- Unified OpenAI-compatible HTTP client (`/v1/chat/completions`) works with Ollama, llama.cpp, LM Studio, vLLM, and any compatible server ✅ Done
-- `backend` field in config for identification and hints ✅ Done
-- Optional `api_key` support for hosted APIs❗API key not integrated into `lmConfig --init` yet
-- `lmConfig --init` guides users through backend selection and server setup 
+## Session truncation / context management
+- History grows without bound; plan to add `--max-turns N` (auto-truncate oldest turns), `--context-size <tokens>` (trim messages to fit a window), and `--compact` (summarize older turns before sending).
+- See docs/design/[feature-ideas.md](design/feature-ideas.md) for full context.
+
+## System prompt support
+- Add system prompts via `lm --system "..."` and `lm --system-file <path>`, stored per-session. Default system prompt could be configured in `config.json`.
 
 ## Future schema validation
 - Config/session file validation

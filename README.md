@@ -2,6 +2,7 @@
 
 ![PyPI Version](https://img.shields.io/pypi/v/lemonpie-cli)
 ![Python Version from PEP 621 TOML](https://img.shields.io/python/required-version-toml?tomlFilePath=https%3A%2F%2Fraw.githubusercontent.com%2FfamousStratum%2FLemonPie%2Frefs%2Fheads%2Fmain%2Fpyproject.toml)
+[![Build & Test](https://github.com/famousStratum/LemonPie/actions/workflows/ci.yml/badge.svg)](https://github.com/famousStratum/LemonPie/actions/workflows/ci.yml)
 
 **LemonPie — A lightweight CLI for LLM inference servers**
 
@@ -25,7 +26,7 @@ See [Installation](#-installation) for detailed installation instructions, [Conf
 - Start and manage chat sessions with any configured model
 - Persist session history in your OS's standard user data directory
 - Configure host, backend, API key, default model, and aliases via a config file in your OS's standard user config directory
-- Interactive setup wizard (`lmConfig --init`) — select backend, configure server, verify reachability, and register models
+- Interactive setup wizard (`lmConfig --init`) — select backend, configure server, verify reachability, set API key, and register models
 - Add, remove, and list models with aliases (`lmConfig`)
 - Switch models mid‑session with confirmation
 - Atomic writes for safety (tmp + replace)
@@ -175,6 +176,8 @@ models: list of objects with alias (nullable) and name
 
 Planned features and improvements:
 
+- Session truncation / context management (`--max-turns`, `--context-size`, `--compact`)
+- System prompt support (`--system`, `--system-file`)
 - Code completion (autocomplete)
 - Model verification state machine
 - Cross‑platform packaging (apt, winget, Homebrew)
