@@ -35,7 +35,7 @@ tests/                 # conftest.py, test_cli.py, test_client.py,
 docs/                  # human-facing: ROADMAP.md, config.example.json, usage/command-index.md,
                        # design/ (proposals and brainstorming, see below)
 .agents/kb/            # agent-facing knowledge base (INDEX.md + topics/)
-.github/workflows/     # ci.yml, release.yml, pr-labler.yml
+.github/workflows/     # ci.yml, release.yml, pr-auto-label.yml
 .release-please/       # config.json, manifest.json
 ```
 
@@ -61,7 +61,7 @@ The KB is agent-facing documentation of what is **implemented today**. It is sep
 ## Setup and commands
 
 ```bash
-uv sync                    # install deps incl. dev group (pytest)
+uv sync                    # install deps incl. dev group (pytest, ruff)
 uv run pytest              # run the test suite (must pass before any PR)
 uv build                   # build sdist + wheel
 uv run lm -v               # smoke test the CLI
@@ -78,7 +78,7 @@ uv run lm -v               # smoke test the CLI
 
 - Config keys: `backend`, `server`, `api_key` (nullable), `default`, `models` (list of `{alias (nullable), name}`). Template: `docs/config.example.json`.
 - Config and sessions live in OS-standard user directories via `platformdirs` (see `paths.py`). Never write to the repo directory at runtime.
-- Environment overrides: `LEMONPIE_HOST`, `LEMONPIE_CONFIG_DIR`, `LEMONPIE_SESSION_DIR`.
+- Environment overrides: `LEMONPIE_HOST`, `LEMONPIE_API_KEY`, `LEMONPIE_CONFIG_DIR`, `LEMONPIE_SESSION_DIR`.
 - Changing the config schema is a breaking change for users. Treat it as one (see releases below) and update `docs/config.example.json`, the README, and `lmConfig --init`.
 
 ## Code conventions
@@ -108,15 +108,15 @@ uv run lm -v               # smoke test the CLI
 Releases are automated with **release-please**; commit messages drive versioning, so
 format matters.
 
-- Use Conventional Commits: `feat:`, `fix:`, `perf:`, `deps:`, `refactor:`, `test:`, `docs:`, `chore:`, `ci:`, `build:`. Only `feat:`, `fix:`, `perf:`, `deps:`, `revert:` and breaking changes appear in release notes and trigger release PRs. `docs:`, `chore:`, `refactor:`, `test:`, `ci:` do not.
+- Use Conventional Commits: `feat:`, `fix:`, `perf:`, `deps:`, `revert:`, `refactor:`, `style:`, `test:`, `docs:`, `chore:`, `ci:`, `build:`. Only `feat:`, `fix:`, `perf:`, `deps:`, `revert:` and breaking changes trigger release PRs. Release notes are generated from PR labels. `pr-auto-label.yml` only labels `feat:` (`feature` -> **New Features**), `fix:` (`fix` -> **Bug Fixes**) and breaking `!` titles (`breaking` -> **Breaking Changes**). `chore:`, `ci:`, `style:`, `refactor:` and `test:` get `ignore-for-release` and are left out of the notes. Everything else (`docs:`, `perf:`, `deps:`, `build:`, `revert:`) gets no label and appears under **Other Changes**, unless a label such as `documentation` is added by hand. (See `.github/release.yml` and KB note `20261129-pr-labeling`.)
 - Breaking changes use `feat!:` (or a `BREAKING CHANGE:` footer). While pre-1.0, a breaking config/CLI change bumps the minor version (as with 0.3.0).
 - Work on a feature branch, open a PR to `main`, and **squash and merge** (`gh pr merge --squash`). Plain merge commits caused duplicate release-note entries.
-- PR titles should follow Conventional Commits too: `pr-labler.yml` derives labels from them, and those labels group the GitHub release notes.
+- PR titles should follow Conventional Commits too: `pr-auto-label.yml` derives labels from them, and those labels group the GitHub release notes.
 - Do not create or push version tags manually. Tags come from merged release-please PRs. Tags are plain `v{version}` (`include-component-in-tag: false`; do not change this, since hatch-vcs also only matches `v*`).
 - To force a specific version (alpha -> beta -> rc -> stable), use a `Release-As: <version>` trailer in the commit message. Don't hand-edit `.release-please/manifest.json`.
 - Pre-1.0 policy: each minor cycle goes alpha -> beta (stabilization only, no new scope) -> stable. A CLI-syntax-compatible feature starts the next patch cycle; a breaking rewrite starts the next minor.
 - `release.yml` publishes to PyPI through OIDC trusted publishing (environment `pypi`) and runs tests first. Don't add long-lived PyPI tokens. The release-please action uses a repository token secret (`RELEASE_PLEASE_TOKEN`) so its PRs trigger CI; don't swap it for `GITHUB_TOKEN`.
-- Workflow actions are pinned by commit SHA with a version comment. Keep that convention when touching workflows.
+- Workflow actions are pinned by commit SHA with a version comment, where the action supports it. Two release-time actions are referenced by tag instead: `googleapis/release-please-action@v4` and `pypa/gh-action-pypi-publish@release/v1`; `pr-auto-label.yml` pins by SHA without a version comment. Don't change the pinning style without a reason.
 
 ## Documentation
 
