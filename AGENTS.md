@@ -132,6 +132,7 @@ Use absolute links in `README.md`, since PyPI renders it outside the repo.
 
 ## Boundaries
 
+- Ask before any state-changing git operation or filesystem write/delete — unless you've been explicitly asked to do it.
 - Don't run destructive commands (`--delete-all`, deleting sessions, force-pushes) against real user data. Use isolated dirs.
 - Don't commit generated or local artifacts: `dist/`, `__pycache__/`, `.test-env/`, `_version.py`, `tests/pytest.log`, real config or session files.
 - Don't bypass CI (`--no-verify`, skipping tests) to get a change through.
