@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.3.5 (2026-12-03)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### Other Changes
+* docs: add test_api_key.py to repo layout in AGENTS.md by @famousStratum in https://github.com/famousStratum/LemonPie/pull/73
+* docs: sync AGENTS.md with workflows and fix labeling rules by @famousStratum in https://github.com/famousStratum/LemonPie/pull/75
+* docs: update readme, roadmap, and feature-ideas by @famousStratum in https://github.com/famousStratum/LemonPie/pull/76
+* docs: add config validation & migration design by @famousStratum in https://github.com/famousStratum/LemonPie/pull/77
+* docs: add update-models design by @famousStratum in https://github.com/famousStratum/LemonPie/pull/78
+* docs: update AGENTS.md with strict git and filesystem boundaries by @famousStratum in https://github.com/famousStratum/LemonPie/pull/79
+
+
+**Full Changelog**: https://github.com/famousStratum/LemonPie/compare/v0.3.4...v0.3.5
+
 ## 0.3.4 (2026-11-29)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->
