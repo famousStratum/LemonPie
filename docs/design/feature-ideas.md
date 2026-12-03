@@ -89,6 +89,8 @@ Re-fetch available models from the server without re-running the full `--init` w
 
 **Status:** Not implemented.
 
+<sub>*See* docs/design/[update-models.md](update-models.md) *for the full design.*</sub>
+
 ---
 
 ## ⏳ Deferred
@@ -148,6 +150,7 @@ Re-fetch available models from the server without re-running the full `--init` w
 
 ### Changes
 
+- **2026-11-30:** Added reverse link from feature-ideas to the update-models design doc.
 - **2026-11-30:** Folded Config Migration Warnings into Schema Validation for Config (migration warnings are part of the validation layer); removed the standalone Quick Wins item and renumbered item 7 → 6. Added reverse link to config-validation.md and reworded the proposal to match the design (intentional migration via `lmConfig --migrate-config`, never background).
 - **2026-11-29:** Added session truncation/context management and system prompt support to the roadmap (removed from High Priority here). Removed the implemented `--dry-run` flag from Quick Wins. Reordered quick-win items 8/9 → 6/7 and medium-priority items 4-6 → 2-4.
 - **2026-11-12:** Promoted session truncation and REPL mode to essential priority. Reordered essential section: (1) Truncation, (2) System prompt, (3) REPL. Moved compaction back in (client resource savings, not server cost concern). Moved session export/import and model comparison to "Deferred" section (crossed out). Removed "Niche/Fun" section (REPL shortcuts absorbed into REPL section).
