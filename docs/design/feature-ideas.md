@@ -65,10 +65,13 @@ Store defaults in `config.json` or allow per-session overrides. Useful for code 
 
 **Proposal:** Validate `config.json` on load:
 - Use `pydantic` or `jsonschema`
-- Warn and auto-migrate on unknown fields
 - Type-check required fields
+- Warn on unknown or outdated fields: when the loaded config is missing expected keys (silently defaulting today) or carries keys/types from an older format, print a clear message and point at the explicit fix (`lmConfig --migrate-config`). Migration is intentional, never background. Migration warnings are part of the validation layer, not a separate feature.
+- Decide what is benign (auto-defaults, no warning) versus noteworthy (unknown key, wrong type, pre-current schema) so warnings stay actionable
 
 **Status:** Partial — `ensure_models_list()` handles one migration case. No general validation.
+
+<sub>*See* docs/design/[config-validation.md](config-validation.md) *for the full design.*</sub>
 
 ---
 
@@ -80,13 +83,7 @@ Override the config file location from the CLI. Useful for testing, temporary ov
 
 **Status:** Not implemented.
 
-### 6. Config Migration Warnings
-
-Warn the user when loading an old config format (e.g. pre-0.2.0) and auto-migrate. Currently, missing keys silently default to `None`.
-
-**Status:** Not implemented.
-
-### 7. `lmConfig --update-models`
+### 6. `lmConfig --update-models`
 
 Re-fetch available models from the server without re-running the full `--init` wizard. A quick way to refresh the model list.
 
@@ -145,11 +142,12 @@ Re-fetch available models from the server without re-running the full `--init` w
 
 ---
 
-*Last updated: 2026-11-29*
+*Last updated: 2026-11-30*
 
 ---
 
 ### Changes
 
+- **2026-11-30:** Folded Config Migration Warnings into Schema Validation for Config (migration warnings are part of the validation layer); removed the standalone Quick Wins item and renumbered item 7 → 6. Added reverse link to config-validation.md and reworded the proposal to match the design (intentional migration via `lmConfig --migrate-config`, never background).
 - **2026-11-29:** Added session truncation/context management and system prompt support to the roadmap (removed from High Priority here). Removed the implemented `--dry-run` flag from Quick Wins. Reordered quick-win items 8/9 → 6/7 and medium-priority items 4-6 → 2-4.
 - **2026-11-12:** Promoted session truncation and REPL mode to essential priority. Reordered essential section: (1) Truncation, (2) System prompt, (3) REPL. Moved compaction back in (client resource savings, not server cost concern). Moved session export/import and model comparison to "Deferred" section (crossed out). Removed "Niche/Fun" section (REPL shortcuts absorbed into REPL section).
